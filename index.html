@@ -62,6 +62,28 @@
     .figure-caption { color: #657985; font-size: 12px; margin: 13px 7px 3px; line-height: 1.6; }
     .figure-caption strong { color: #415c69; }
     .muted-hint { float:right; font-weight:400; color:#83949d; }
+    .pdf-card { background:#fff; border:1px solid var(--border); border-radius:17px; padding:12px; box-shadow:0 15px 38px rgba(21,54,60,.04); }
+    .pdf-frame { display:block; width:100%; height:min(64vw,620px); min-height:360px; border:0; border-radius:10px; background:#f3f7f7; }
+    .pdf-fallback { margin:10px 5px 2px; color:#6b808b; font-size:12px; }
+    .pdf-fallback a { font-weight:700; }
+    .subheading { margin:26px 0 12px; font-size:19px; letter-spacing:-.02em; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:14px; background:#fff; }
+    .results-table { width:100%; min-width:760px; border-collapse:collapse; font-size:12px; line-height:1.45; }
+    .results-table th, .results-table td { padding:11px 12px; border-bottom:1px solid #e8eff0; text-align:center; white-space:nowrap; }
+    .results-table th { background:#f2f8f8; color:#47616c; font-weight:750; }
+    .results-table th:first-child, .results-table td:first-child { text-align:left; }
+    .results-table tr:last-child td { border-bottom:0; }
+    .results-table .ours td { background:#eaf7f6; color:#075d63; font-weight:780; }
+    .table-note { margin:9px 3px 0; color:#81919a; font-size:11px; }
+    .realworld-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+    .realworld-card { border:1px solid var(--border); border-radius:14px; background:#fff; padding:20px 21px; }
+    .realworld-card h3 { margin:0 0 9px; font-size:18px; }
+    .realworld-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.75; }
+    .realworld-metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:15px; }
+    .realworld-metric { background:#f4faf9; border-radius:10px; padding:12px 13px; }
+    .realworld-metric strong { display:block; color:var(--teal-dark); font-size:21px; line-height:1.1; }
+    .realworld-metric span { display:block; margin-top:5px; color:#687d86; font-size:11px; }
+    .method-figure { margin-top:18px; }
     .grid-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
     .method-card { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 28px; }
     .method-card .index { display:inline-flex; width:37px; height:37px; border-radius:10px; align-items:center; justify-content:center; color:var(--teal-dark); font-weight:800; background:var(--teal-light); font-size:13px; }
@@ -93,10 +115,11 @@
       .topbar-inner { min-height:65px; }
       .toplinks { gap:15px; }
       .toplinks a { font-size:12px; }
-      .grid-two, .experiment-grid { grid-template-columns:1fr; }
+      .grid-two, .experiment-grid, .realworld-grid { grid-template-columns:1fr; }
       .stats, .results-strip { grid-template-columns:repeat(2,1fr); }
       .authors { font-size:14px; }
-      .figure-card { padding:8px; }
+      .figure-card, .pdf-card { padding:8px; }
+      .pdf-frame { min-height:280px; }
       .muted-hint { display:none; }
     }
     @media(max-width:540px) {
@@ -168,11 +191,12 @@
   <main class="container">
     <section id="overview" aria-labelledby="overview-heading">
       <div class="section-heading"><div class="section-kicker">01 / Architecture</div><h2 id="overview-heading">Framework Overview</h2></div>
-      <div class="figure-card">
-        <a href="cappro_overview.png" target="_blank" rel="noopener" aria-label="Open CapPro framework figure at full size">
-          <img src="cappro_overview.png" alt="CapPro framework: phase-aware human video representation, robot observation and text encoding, masked VLM interaction, video-conditioned adaptation, VLA action generation, and training-only phase caption supervision." width="1924" height="1570" />
-        </a>
-        <p class="figure-caption"><strong>Figure 1.</strong> CapPro encodes one human demonstration into phase-aware visual features and execution context, then uses a video guidance action head to condition a pretrained VLA policy. Phase-caption supervision is used only during training. <span class="muted-hint">Click figure to enlarge ↗</span></p>
+      <div class="pdf-card">
+        <object class="pdf-frame" data="2v3.pdf#view=FitH" type="application/pdf" aria-label="CapPro framework overview">
+          <p class="pdf-fallback">Your browser cannot preview this PDF. <a href="2v3.pdf" target="_blank" rel="noopener">Open Figure 2</a>.</p>
+        </object>
+        <p class="figure-caption"><strong>Figure 2.</strong> CapPro uses a phase-aware representation of a single human demonstration and a video guidance action head to condition a pretrained VLA policy for unseen-task execution.</p>
+        <p class="pdf-fallback"><a href="2v3.pdf" target="_blank" rel="noopener">Open Figure 2 in a new tab ↗</a></p>
       </div>
     </section>
 
@@ -196,36 +220,76 @@
         </article>
       </div>
       <div class="banner"><strong>One-shot inference.</strong> At deployment, CapPro receives the current robot observation, the task instruction, and one human demonstration video. Phase captions are training-only; target-task robot demonstrations and target-task fine-tuning are not required.</div>
+      <div class="method-figure">
+        <div class="pdf-card">
+          <object class="pdf-frame" data="3v3.pdf#view=FitH" type="application/pdf" aria-label="CapPro phase caption supervision">
+            <p class="pdf-fallback">Your browser cannot preview this PDF. <a href="3v3.pdf" target="_blank" rel="noopener">Open Figure 3</a>.</p>
+          </object>
+          <p class="figure-caption"><strong>Figure 3.</strong> During training, robot execution progress selects a phase caption for auxiliary supervision. The caption objective shapes the execution context, while captions are not used at inference.</p>
+          <p class="pdf-fallback"><a href="3v3.pdf" target="_blank" rel="noopener">Open Figure 3 in a new tab ↗</a></p>
+        </div>
+      </div>
     </section>
 
     <section id="experiments" aria-labelledby="experiments-heading">
-      <div class="section-heading"><div class="section-kicker">04 / Benchmark &amp; Results</div><h2 id="experiments-heading">Evaluation</h2></div>
-      <p class="benchmark-lead">We evaluate CapPro on a RoboTwin 2.0 benchmark with 39 tasks: 13 Source tasks and 26 held-out target tasks spanning Target-A1, Target-A2, and Target-B. Each rollout receives one human demonstration video at inference, with clean and randomized scene configurations evaluated separately.</p>
+      <div class="section-heading"><div class="section-kicker">04 / Evaluation</div><h2 id="experiments-heading">Experiments &amp; Demonstrations</h2></div>
+      <p class="benchmark-lead">CapPro is evaluated on 39 RoboTwin 2.0 tasks: 13 Source tasks and 26 held-out target tasks. Target-A1 contains near-task variations, Target-A2 introduces larger object or interaction changes, and Target-B contains compositional tasks. Each video-guided rollout receives one human demonstration video.</p>
       <div class="stats" aria-label="RoboTwin benchmark task splits">
         <div class="stat"><div class="num">13</div><div class="label">Source tasks</div></div>
         <div class="stat"><div class="num">6</div><div class="label">Target-A1 tasks</div></div>
         <div class="stat"><div class="num">10</div><div class="label">Target-A2 tasks</div></div>
         <div class="stat"><div class="num">10</div><div class="label">Target-B tasks</div></div>
       </div>
-      <div class="results-strip" aria-label="Headline simulation results">
-        <div class="result-card"><div class="value">10.5% → 29.5%</div><div class="detail">Target-task average success rate of Source-trained π0.5 versus CapPro on 26 unseen tasks.</div></div>
-        <div class="result-card"><div class="value">28.4% → 42.5%</div><div class="detail">Overall success rate across the 39-task benchmark, from Source-trained π0.5 to CapPro.</div></div>
+
+      <h3 class="subheading">Simulation results</h3>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Method</th><th>Source</th><th>Target-A1</th><th>Target-A2</th><th>Target-B</th><th>Target Avg.</th><th>Overall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>π0.5 (Source-trained)</td><td>64.2 ± 0.6</td><td>34.6 ± 1.3</td><td>2.4 ± 0.3</td><td>4.0 ± 0.3</td><td>10.5 ± 0.4</td><td>28.4 ± 0.2</td></tr>
+            <tr><td>Direct Video Prefix</td><td>43.7 ± 3.1</td><td>25.3 ± 2.3</td><td>1.5 ± 1.4</td><td>1.4 ± 1.2</td><td>6.9 ± 1.0</td><td>19.2 ± 1.1</td></tr>
+            <tr><td>Vid2Robot-style</td><td>65.7 ± 7.2</td><td>45.7 ± 8.4</td><td>10.7 ± 2.2</td><td>4.1 ± 1.9</td><td>16.2 ± 2.0</td><td>32.7 ± 2.6</td></tr>
+            <tr><td>OSVI-WM-style</td><td>63.3 ± 3.1</td><td>43.9 ± 1.7</td><td>9.3 ± 1.9</td><td>5.5 ± 1.4</td><td>15.8 ± 0.8</td><td>31.7 ± 1.4</td></tr>
+            <tr><td>HOST</td><td>63.9 ± 5.2</td><td>42.6 ± 3.5</td><td>16.8 ± 3.6</td><td>11.5 ± 2.2</td><td>20.7 ± 1.7</td><td>35.1 ± 1.9</td></tr>
+            <tr><td>SeeTraceAct</td><td>64.8 ± 5.1</td><td>43.2 ± 3.6</td><td>17.1 ± 2.2</td><td>9.4 ± 1.9</td><td>20.2 ± 1.5</td><td>35.0 ± 2.3</td></tr>
+            <tr class="ours"><td>CapPro</td><td>68.6 ± 4.1</td><td>45.0 ± 4.5</td><td>29.0 ± 2.3</td><td>20.7 ± 2.9</td><td>29.5 ± 2.0</td><td>42.5 ± 1.8</td></tr>
+            <tr><td>π0.5 (Full Supervision)</td><td>63.7 ± 0.9</td><td>52.9 ± 1.7</td><td>49.6 ± 0.2</td><td>45.4 ± 0.2</td><td>48.7 ± 0.3</td><td>53.7 ± 0.4</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="experiment-grid">
-        <article class="experiment-card">
-          <div class="placeholder" aria-label="Simulation demo video placeholder">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
-            <span>Simulation demos — coming soon</span>
+      <p class="table-note">Success rates are reported as mean ± standard deviation over ten evaluation batches. Clean and randomized scene results are averaged per task before aggregation.</p>
+
+      <h3 class="subheading">Real-world evaluation</h3>
+      <div class="realworld-grid">
+        <article class="realworld-card">
+          <h3>Ten physical manipulation tasks</h3>
+          <p>Experiments use an ARX AC one dual-arm platform with two X5ACone arms and three RealSense 435 cameras. The evaluation includes three Source tasks, three Target-A tasks, and four Target-B tasks, with 20 trials per task.</p>
+          <div class="realworld-metrics">
+            <div class="realworld-metric"><strong>60.0%</strong><span>Unseen target average</span></div>
+            <div class="realworld-metric"><strong>70.0%</strong><span>Overall average</span></div>
           </div>
-          <div class="experiment-description"><h3>RoboTwin Simulation</h3><p>Source and held-out target tasks cover object, interaction, and compositional shifts. CapPro improves one-shot adaptation while preserving strong Source-task performance.</p></div>
         </article>
-        <article class="experiment-card">
-          <div class="placeholder" aria-label="Real robot demo video placeholder">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
-            <span>Real-robot demos — coming soon</span>
+        <article class="realworld-card">
+          <h3>Qualitative results</h3>
+          <p>Each row pairs one human demonstration with the corresponding CapPro execution. The human video provides task-level guidance without temporal alignment or target-task robot demonstrations.</p>
+          <div class="realworld-metrics">
+            <div class="realworld-metric"><strong>4</strong><span>Human videos per task</span></div>
+            <div class="realworld-metric"><strong>20</strong><span>Trials per task</span></div>
           </div>
-          <div class="experiment-description"><h3>Real-World Manipulation</h3><p>Real-world evaluation covers ten physical manipulation tasks. CapPro uses a single human demonstration video at inference, without target-task robot demonstrations or additional fine-tuning.</p></div>
         </article>
+      </div>
+      <div class="method-figure">
+        <div class="pdf-card">
+          <object class="pdf-frame" data="4v3.pdf#view=FitH" type="application/pdf" aria-label="CapPro qualitative results">
+            <p class="pdf-fallback">Your browser cannot preview this PDF. <a href="4v3.pdf" target="_blank" rel="noopener">Open Figure 4</a>.</p>
+          </object>
+          <p class="figure-caption"><strong>Figure 4.</strong> Qualitative results on unseen tasks in simulation and the real world.</p>
+          <p class="pdf-fallback"><a href="4v3.pdf" target="_blank" rel="noopener">Open Figure 4 in a new tab ↗</a></p>
+        </div>
       </div>
     </section>
   </main>
